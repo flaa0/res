@@ -1,916 +1,138 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>THE ROOM : 방탈출 예약</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=East+Sea+Dokdo&family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg-void: #070608;
-      --bg-card: #120f12;
-      --bg-input: #0b090b;
-      --blood-dark: #4a0404;
-      --blood-main: #8f0b0b;
-      --blood-bright: #cf1515;
-      --text-bone: #e8e1d5;
-      --text-muted: #8a7f78;
-      --border-dim: #2b2123;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      background-color: var(--bg-void);
-      color: var(--text-bone);
-      font-family: 'Noto Sans KR', sans-serif;
-      min-height: 100vh;
-      overflow-x: hidden;
-      position: relative;
-      padding-bottom: 64px;
-      background-image:
-        radial-gradient(circle at 12% 18%, rgba(130, 8, 8, 0.24) 0%, transparent 26%),
-        radial-gradient(circle at 88% 12%, rgba(110, 5, 5, 0.28) 0%, transparent 22%),
-        radial-gradient(circle at 82% 76%, rgba(95, 4, 4, 0.2) 0%, transparent 30%),
-        radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, 0.88) 100%);
-    }
-
-    /* 상단 피 흘러내림 */
-    .blood-header-drip {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 85px;
-      pointer-events: none;
-      z-index: 50;
-      overflow: hidden;
-    }
-
-    .blood-header-drip svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.85));
-    }
-
-    /* 떨어지는 핏방울 */
-    .blood-drop {
-      position: fixed;
-      top: 28px;
-      width: 7px;
-      height: 11px;
-      background: radial-gradient(circle at 35% 35%, #d61c1c, #6e0303 80%);
-      border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
-      pointer-events: none;
-      z-index: 49;
-      opacity: 0;
-      animation: dripFall 6.5s infinite ease-in;
-    }
-    .blood-drop.d1 { left: 16%; animation-delay: 0.5s; }
-    .blood-drop.d2 { left: 53%; animation-delay: 3.2s; width: 5px; height: 9px; }
-    .blood-drop.d3 { left: 84%; animation-delay: 1.8s; }
-
-    @keyframes dripFall {
-      0%   { transform: translateY(0) scaleY(0.8); opacity: 0; }
-      10%  { opacity: 0.85; }
-      75%  { transform: translateY(150px) scaleY(1.25); opacity: 0.6; }
-      100% { transform: translateY(210px) scaleY(1.4); opacity: 0; }
-    }
-
-    /* 배경 핏자국 얼룩 */
-    .splatter {
-      position: fixed;
-      pointer-events: none;
-      z-index: 0;
-      opacity: 0.34;
-      background:
-        radial-gradient(circle at 50% 50%, var(--blood-main) 0 18%, transparent 21%),
-        radial-gradient(circle at 28% 35%, var(--blood-dark) 0 10%, transparent 13%),
-        radial-gradient(circle at 72% 28%, var(--blood-bright) 0 6%, transparent 9%),
-        radial-gradient(circle at 65% 70%, var(--blood-main) 0 12%, transparent 15%),
-        radial-gradient(circle at 22% 76%, var(--blood-bright) 0 4%, transparent 6%),
-        radial-gradient(circle at 84% 58%, var(--blood-dark) 0 5%, transparent 7%);
-      filter: blur(0.4px);
-    }
-    .splatter.top-right { top: 70px; right: -30px; width: 220px; height: 220px; transform: rotate(22deg); }
-    .splatter.mid-left  { top: 44%; left: -45px; width: 240px; height: 240px; transform: rotate(-35deg); }
-
-    .container {
-      position: relative;
-      z-index: 5;
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 86px 20px 24px;
-    }
-
-    header {
-      text-align: center;
-      margin-bottom: 24px;
-    }
-
-    .badge-warn {
-      display: inline-block;
-      font-size: 11px;
-      letter-spacing: 0.2em;
-      color: var(--blood-bright);
-      border: 1px solid var(--blood-main);
-      background: rgba(143, 11, 11, 0.14);
-      padding: 4px 12px;
-      margin-bottom: 10px;
-    }
-
-    h1 {
-      font-family: 'East Sea Dokdo', cursive;
-      font-size: clamp(46px, 9vw, 64px);
-      font-weight: 400;
-      line-height: 1;
-      color: #f3ece1;
-      letter-spacing: 3px;
-      text-shadow: 0 0 14px rgba(207, 21, 21, 0.75), 3px 4px 0 #3a0303;
-      animation: flicker 5.5s infinite;
-    }
-
-    @keyframes flicker {
-      0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
-        opacity: 1;
-        text-shadow: 0 0 14px rgba(207, 21, 21, 0.75), 3px 4px 0 #3a0303;
-      }
-      20%, 24%, 55% {
-        opacity: 0.62;
-        text-shadow: 0 0 4px rgba(207, 21, 21, 0.3), 2px 3px 0 #240202;
-      }
-    }
-
-    .subtitle {
-      margin-top: 10px;
-      font-size: 13.5px;
-      color: var(--text-muted);
-      line-height: 1.5;
-    }
-
-    /* 서버 연결 상태 배지 */
-    .server-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 12px;
-      padding: 4px 10px;
-      font-size: 11.5px;
-      border: 1px solid #2d2325;
-      background: rgba(18, 15, 18, 0.9);
-      color: var(--text-muted);
-    }
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #888;
-    }
-    .server-status.connected { border-color: #245c36; color: #9ce0b0; }
-    .server-status.connected .status-dot { background: #38c765; box-shadow: 0 0 8px #38c765; }
-    .server-status.error { border-color: var(--blood-bright); color: #ffadad; }
-    .server-status.error .status-dot { background: var(--blood-bright); box-shadow: 0 0 8px var(--blood-bright); }
-
-    /* 탭 */
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 24px;
-    }
-
-    .tab-btn {
-      padding: 13px 12px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-dim);
-      color: var(--text-muted);
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .tab-btn:hover {
-      border-color: var(--blood-main);
-      color: var(--text-bone);
-    }
-
-    .tab-btn.active {
-      background: linear-gradient(180deg, #2a0707 0%, #14080a 100%);
-      border-color: var(--blood-bright);
-      color: #fff;
-      box-shadow: 0 0 18px rgba(170, 12, 12, 0.3);
-    }
-
-    .panel { display: none; }
-    .panel.active { display: block; animation: fadeIn 0.25s ease; }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    /* 카드 */
-    .card {
-      background: rgba(18, 15, 18, 0.94);
-      border: 1px solid var(--border-dim);
-      border-top: 2px solid var(--blood-main);
-      padding: 22px 20px;
-      margin-bottom: 20px;
-      position: relative;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
-    }
-
-    .card::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      right: 18px;
-      width: 44px;
-      height: 22px;
-      background: radial-gradient(ellipse at top, rgba(168, 14, 14, 0.75) 0%, transparent 72%);
-      pointer-events: none;
-    }
-
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-      gap: 10px;
-    }
-
-    .card-title {
-      font-size: 16px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .card-title span.tag {
-      font-size: 11px;
-      padding: 2px 7px;
-      background: var(--blood-dark);
-      color: #ffcccc;
-      border: 1px solid var(--blood-main);
-    }
-
-    .refresh-btn {
-      background: transparent;
-      border: 1px solid #3c2a2c;
-      color: var(--text-muted);
-      padding: 6px 11px;
-      font-size: 12px;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-    .refresh-btn:hover { border-color: var(--blood-bright); color: var(--text-bone); }
-
-    /* 타임 슬롯 */
-    .time-group-label {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      font-size: 13px;
-      color: #d6c8be;
-      margin: 14px 0 10px;
-      padding-left: 8px;
-      border-left: 3px solid var(--blood-bright);
-    }
-    .time-group-label small { color: var(--text-muted); font-size: 12px; }
-
-    .slot-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    .slot-btn {
-      position: relative;
-      background: #171215;
-      border: 1px solid #342528;
-      color: var(--text-bone);
-      padding: 15px 12px;
-      text-align: left;
-      cursor: pointer;
-      transition: all 0.18s ease;
-      overflow: hidden;
-    }
-
-    .slot-btn:hover:not(:disabled) {
-      border-color: var(--blood-bright);
-      background: #221013;
-      transform: translateY(-2px);
-    }
-
-    .slot-btn.selected {
-      border-color: var(--blood-bright);
-      background: linear-gradient(135deg, #33080a 0%, #19090b 100%);
-      box-shadow: 0 0 16px rgba(207, 21, 21, 0.45), inset 0 0 10px rgba(207, 21, 21, 0.2);
-    }
-
-    .slot-time {
-      display: block;
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-    }
-
-    .slot-meta {
-      display: block;
-      font-size: 11.5px;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-
-    .slot-status {
-      display: inline-block;
-      margin-top: 8px;
-      font-size: 11px;
-      font-weight: 700;
-      color: #8ee09c;
-    }
-
-    .slot-btn:disabled {
-      cursor: not-allowed;
-      background: #0d0b0c;
-      border-color: #21191a;
-      opacity: 0.58;
-    }
-
-    .slot-btn:disabled .slot-time {
-      text-decoration: line-through;
-      color: #6d6360;
-    }
-
-    .slot-btn:disabled .slot-status {
-      color: var(--blood-bright);
-    }
-
-    .sealed-stamp {
-      position: absolute;
-      right: 10px;
-      top: 50%;
-      transform: translateY(-50%) rotate(-12deg);
-      border: 2px solid rgba(207, 21, 21, 0.85);
-      color: rgba(207, 21, 21, 0.9);
-      font-family: 'East Sea Dokdo', cursive;
-      font-size: 20px;
-      padding: 1px 8px;
-      line-height: 1.1;
-      letter-spacing: 1px;
-      pointer-events: none;
-      background: rgba(12, 4, 4, 0.65);
-    }
-
-    .break-bar {
-      margin: 18px 0;
-      padding: 10px 14px;
-      background: repeating-linear-gradient(
-        -45deg,
-        #120c0d,
-        #120c0d 10px,
-        #1c0d10 10px,
-        #1c0d10 20px
-      );
-      border: 1px dashed #4d2226;
-      text-align: center;
-      font-size: 12.5px;
-      color: #b88c8c;
-    }
-
-    /* 입력 폼 */
-    .selected-banner {
-      background: rgba(143, 11, 11, 0.16);
-      border-left: 3px solid var(--blood-bright);
-      padding: 11px 14px;
-      margin-bottom: 16px;
-      font-size: 13.5px;
-      color: #f4d6d6;
-    }
-
-    .form-group { margin-bottom: 14px; }
-
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      color: #d1c6bc;
-      margin-bottom: 6px;
-    }
-
-    input {
-      width: 100%;
-      padding: 12px 13px;
-      background: var(--bg-input);
-      border: 1px solid #352729;
-      color: #fff;
-      font-size: 14.5px;
-      font-family: inherit;
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    input:focus {
-      border-color: var(--blood-bright);
-      box-shadow: 0 0 0 2px rgba(207, 21, 21, 0.25);
-    }
-
-    input::placeholder { color: #5d5350; }
-
-    .submit-btn {
-      width: 100%;
-      padding: 14px;
-      margin-top: 6px;
-      background: linear-gradient(180deg, #a61111 0%, #630505 100%);
-      border: 1px solid #d42020;
-      color: #fff;
-      font-size: 15.5px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      box-shadow: 0 6px 20px rgba(143, 11, 11, 0.45);
-    }
-
-    .submit-btn:hover:not(:disabled) {
-      background: linear-gradient(180deg, #c21515 0%, #7d0606 100%);
-      box-shadow: 0 8px 26px rgba(207, 21, 21, 0.6);
-    }
-
-    .submit-btn:disabled {
-      opacity: 0.5;
-      cursor: wait;
-    }
-
-    /* 알림 & 조회 결과 */
-    .msg-box {
-      margin-top: 14px;
-      padding: 12px 14px;
-      font-size: 13.5px;
-      line-height: 1.5;
-      display: none;
-    }
-    .msg-box.show { display: block; }
-    .msg-box.error {
-      background: rgba(160, 12, 12, 0.2);
-      border: 1px solid var(--blood-bright);
-      color: #ffb8b8;
-    }
-    .msg-box.success {
-      background: rgba(24, 92, 46, 0.22);
-      border: 1px solid #3c9c5a;
-      color: #b8f2c8;
-    }
-
-    .ticket-card {
-      margin-top: 16px;
-      padding: 18px;
-      background: #100b0d;
-      border: 1px solid var(--blood-main);
-    }
-    .ticket-card h3 {
-      font-size: 15px;
-      color: var(--blood-bright);
-      margin-bottom: 12px;
-      letter-spacing: 0.05em;
-    }
-    .ticket-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 7px 0;
-      border-bottom: 1px dashed #2d2022;
-      font-size: 14px;
-    }
-    .ticket-row:last-child { border-bottom: none; }
-    .ticket-row span:first-child { color: var(--text-muted); }
-
-    @media (max-width: 480px) {
-      .slot-grid { grid-template-columns: 1fr; }
-      .container { padding: 76px 14px 20px; }
-    }
-  </style>
-</head>
-<body>
-
-  <!-- 상단 흘러내리는 피 SVG -->
-  <div class="blood-header-drip" aria-hidden="true">
-    <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
-      <defs>
-        <linearGradient id="bloodGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#3d0202" />
-          <stop offset="60%" stop-color="#8c0808" />
-          <stop offset="100%" stop-color="#b81111" />
-        </linearGradient>
-      </defs>
-      <path fill="url(#bloodGrad)" d="M0,0 L1200,0 L1200,26
-        C1160,26 1150,74 1135,74 C1120,74 1114,24 1082,24
-        C1045,24 1038,52 1020,52 C1002,52 995,22 955,22
-        C910,22 900,98 882,98 C864,98 855,26 810,26
-        C770,26 756,58 738,58 C720,58 712,20 660,20
-        C622,20 612,86 594,86 C576,86 568,24 510,24
-        C468,24 456,64 438,64 C420,64 410,22 355,22
-        C312,22 298,108 280,108 C262,108 252,26 200,26
-        C156,26 146,66 128,66 C110,66 100,24 55,24
-        C28,24 18,48 0,44 Z" />
-    </svg>
-  </div>
-  <div class="blood-drop d1" aria-hidden="true"></div>
-  <div class="blood-drop d2" aria-hidden="true"></div>
-  <div class="blood-drop d3" aria-hidden="true"></div>
-
-  <div class="splatter top-right" aria-hidden="true"></div>
-  <div class="splatter mid-left" aria-hidden="true"></div>
-
-  <main class="container">
-    <header>
-      <div class="badge-warn">RESTRICTED AREA · 15 MIN SURVIVAL</div>
-      <h1>금지된 방 : 예약</h1>
-      <p class="subtitle">
-        러닝타임 15분 · 정비 5분 (20분 간격 운영)<br />
-        한 번 봉인된 시간은 되돌릴 수 없습니다.
-      </p>
-      <div class="server-status" id="serverStatus">
-        <span class="status-dot"></span>
-        <span id="serverStatusText">백엔드 서버 연결 확인 중...</span>
-      </div>
-    </header>
-
-    <nav class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="reserve" type="button">예약하기</button>
-      <button class="tab-btn" data-tab="check" type="button">예약 확인</button>
-    </nav>
-
-    <!-- 탭 1: 예약하기 -->
-    <section id="panel-reserve" class="panel active">
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">
-            시간 선택 <span class="tag">실시간 중복 방지</span>
-          </div>
-          <button class="refresh-btn" id="btnRefresh" type="button">↻ 현황 새로고침</button>
-        </div>
-
-        <div class="time-group-label">
-          <strong>A타임 (09:30 ~ 10:50)</strong>
-          <small>플레이 15분 / 정비 5분</small>
-        </div>
-        <div class="slot-grid" id="gridA"></div>
-
-        <div class="break-bar">
-          ⚠ 10:50 ~ 11:10 쉬는 시간 및 전체 현장 정비 (출입 통제)
-        </div>
-
-        <div class="time-group-label">
-          <strong>B타임 (11:10 ~ 12:30)</strong>
-          <small>플레이 15분 / 정비 5분</small>
-        </div>
-        <div class="slot-grid" id="gridB"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">참가자 정보 입력</div>
-        </div>
-
-        <div class="selected-banner" id="selectedBanner">
-          위에서 입장을 원하는 시간을 먼저 선택해 주세요.
-        </div>
-
-        <form id="reserveForm">
-          <div class="form-group">
-            <label for="resName">이름</label>
-            <input type="text" id="resName" placeholder="대표자 성함" maxlength="20" required />
-          </div>
-          <div class="form-group">
-            <label for="resPhone">전화번호</label>
-            <input type="tel" id="resPhone" placeholder="010-0000-0000" maxlength="13" required />
-          </div>
-          <div class="form-group">
-            <label for="resPw">예약 확인용 비밀번호</label>
-            <input type="password" id="resPw" placeholder="예약 조회 시 사용할 비밀번호 (4자리 이상)" minlength="4" maxlength="20" required />
-          </div>
-
-          <button type="submit" class="submit-btn" id="btnReserveSubmit">예약 확정하기</button>
-          <div class="msg-box" id="reserveMsg"></div>
-        </form>
-      </div>
-    </section>
-
-    <!-- 탭 2: 예약 확인 -->
-    <section id="panel-check" class="panel">
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title">예약 내역 조회</div>
-        </div>
-
-        <form id="checkForm">
-          <div class="form-group">
-            <label for="chkName">이름</label>
-            <input type="text" id="chkName" placeholder="예약 시 입력한 이름" required />
-          </div>
-          <div class="form-group">
-            <label for="chkPw">비밀번호</label>
-            <input type="password" id="chkPw" placeholder="예약 시 설정한 비밀번호" required />
-          </div>
-
-          <button type="submit" class="submit-btn" id="btnCheckSubmit">예약 기록 확인</button>
-          <div class="msg-box" id="checkMsg"></div>
-        </form>
-
-        <div id="checkResult"></div>
-      </div>
-    </section>
-  </main>
-
-  <script>
-    /* =====================================================================
-       ★ 여기 아래 따옴표 안에 Google Apps Script 웹 앱 URL을 붙여넣으세요 ★
-       예: "https://script.google.com/macros/s/AKfycbx.../exec"
-    ===================================================================== */
-    const BACKEND_URL = "https://script.google.com/macros/s/여기에_본인_웹앱_ID/exec";
-
-    const SLOTS = [
-      { group: "A타임", id: "09:30", play: "09:30 ~ 09:45", clean: "정비 09:45~09:50" },
-      { group: "A타임", id: "09:50", play: "09:50 ~ 10:05", clean: "정비 10:05~10:10" },
-      { group: "A타임", id: "10:10", play: "10:10 ~ 10:25", clean: "정비 10:25~10:30" },
-      { group: "A타임", id: "10:30", play: "10:30 ~ 10:45", clean: "정비 10:45~10:50" },
-      { group: "B타임", id: "11:10", play: "11:10 ~ 11:25", clean: "정비 11:25~11:30" },
-      { group: "B타임", id: "11:30", play: "11:30 ~ 11:45", clean: "정비 11:45~11:50" },
-      { group: "B타임", id: "11:50", play: "11:50 ~ 12:05", clean: "정비 12:05~12:10" },
-      { group: "B타임", id: "12:10", play: "12:10 ~ 12:25", clean: "정비 12:25~12:30" }
-    ];
-
-    let bookedSlots = [];
-    let selectedSlotId = null;
-
-    /* -------------------- 백엔드 통신 모듈 -------------------- */
-    function isBackendConfigured() {
-      return (
-        BACKEND_URL &&
-        BACKEND_URL.startsWith("https://script.google.com/macros/s/AKfycbwFbr5_LzjW96jrYJpSBYq6En5Ld3KoT873o_dD0cTgqDFf38yUz131Luov77RGpSc/exec") &&
-        !BACKEND_URL.includes("여기에_본인_웹앱_ID")
-      );
-    }
-
-    function setServerStatus(state, text) {
-      const box = document.getElementById("serverStatus");
-      const label = document.getElementById("serverStatusText");
-      box.className = `server-status ${state}`;
-      label.textContent = text;
-    }
-
-    async function apiGetStatus() {
-      const res = await fetch(`${BACKEND_URL}?action=status&t=${Date.now()}`, {
-        method: "GET",
-        redirect: "follow"
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return await res.json();
-    }
-
-    async function apiPost(payload) {
-      const res = await fetch(BACKEND_URL, {
-        method: "POST",
-        redirect: "follow",
-        // Apps Script CORS 프리플라이트 차단 방지용 헤더
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return await res.json();
-    }
-
-    /* -------------------- UI 유틸리티 -------------------- */
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """)
-        .replace(/'/g, "'");
-    }
-
-    function showMessage(elId, type, text) {
-      const el = document.getElementById(elId);
-      el.className = `msg-box show ${type}`;
-      el.textContent = text;
-    }
-
-    function clearMessage(elId) {
-      const el = document.getElementById(elId);
-      el.className = "msg-box";
-      el.textContent = "";
-    }
-
-    /* -------------------- 탭 & 입력 포맷 -------------------- */
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
-      });
-    });
-
-    document.getElementById("resPhone").addEventListener("input", (e) => {
-      const nums = e.target.value.replace(/[^0-9]/g, "").slice(0, 11);
-      if (nums.length <= 3) e.target.value = nums;
-      else if (nums.length <= 7) e.target.value = `${nums.slice(0, 3)}-${nums.slice(3)}`;
-      else e.target.value = `${nums.slice(0, 3)}-${nums.slice(3, 7)}-${nums.slice(7)}`;
-    });
-
-    /* -------------------- 슬롯 렌더링 & 현황 조회 -------------------- */
-    function renderSlots() {
-      const gridA = document.getElementById("gridA");
-      const gridB = document.getElementById("gridB");
-      gridA.innerHTML = "";
-      gridB.innerHTML = "";
-
-      SLOTS.forEach((slot) => {
-        const isBooked = bookedSlots.includes(slot.id);
-        const isSelected = selectedSlotId === slot.id;
-
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `slot-btn ${isSelected ? "selected" : ""}`;
-        btn.disabled = isBooked;
-        btn.innerHTML = `
-          <span class="slot-time">${slot.play}</span>
-          <span class="slot-meta">${slot.clean}</span>
-          <span class="slot-status">${isBooked ? "● 마감됨" : "● 예약 가능"}</span>
-          ${isBooked ? '<span class="sealed-stamp">예약 마감</span>' : ""}
-        `;
-
-        if (!isBooked) {
-          btn.addEventListener("click", () => {
-            selectedSlotId = slot.id;
-            clearMessage("reserveMsg");
-            renderSlots();
-            updateSelectedBanner();
-          });
-        }
-
-        (slot.group === "A타임" ? gridA : gridB).appendChild(btn);
+const SHEET_NAME = "예약목록";
+
+function getSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_NAME);
+  }
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["타임", "슬롯ID", "입장시간", "이름", "전화번호", "비밀번호", "예약일시"]);
+  }
+  return sheet;
+}
+
+function jsonResponse_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+// GET: 마감된 슬롯 ID 목록만 반환 (개인정보 노출 차단)
+function doGet(e) {
+  try {
+    const sheet = getSheet_();
+    const lastRow = sheet.getLastRow();
+    const bookedSlots = [];
+
+    if (lastRow >= 2) {
+      const values = sheet.getRange(2, 2, lastRow - 1, 1).getDisplayValues();
+      values.forEach((row) => {
+        if (row[0]) bookedSlots.push(String(row[0]).trim());
       });
     }
 
-    function updateSelectedBanner() {
-      const banner = document.getElementById("selectedBanner");
-      if (!selectedSlotId) {
-        banner.textContent = "위에서 입장을 원하는 시간을 먼저 선택해 주세요.";
-        return;
-      }
-      const info = SLOTS.find((s) => s.id === selectedSlotId);
-      banner.innerHTML = `선택된 시간: <strong>[${info.group}] ${info.play}</strong>`;
+    return jsonResponse_({ ok: true, bookedSlots });
+  } catch (err) {
+    return jsonResponse_({ ok: false, message: err.message });
+  }
+}
+
+// POST: 예약 등록(중복 방지 락 적용) 및 예약 확인
+function doPost(e) {
+  try {
+    const body = JSON.parse(e.postData.contents || "{}");
+
+    if (body.action === "reserve") {
+      return handleReserve_(body);
+    }
+    if (body.action === "check") {
+      return handleCheck_(body);
+    }
+    return jsonResponse_({ ok: false, message: "알 수 없는 요청입니다." });
+  } catch (err) {
+    return jsonResponse_({ ok: false, message: "요청 처리 오류: " + err.message });
+  }
+}
+
+function handleReserve_(body) {
+  const lock = LockService.getScriptLock();
+  try {
+    // 최대 10초 동안 동시 요청 대기 후 순차 처리
+    lock.waitLock(10000);
+
+    const sheet = getSheet_();
+    const lastRow = sheet.getLastRow();
+    const targetSlot = String(body.slot || "").trim();
+
+    if (!targetSlot || !body.name || !body.phone || !body.password) {
+      return jsonResponse_({ ok: false, message: "모든 항목을 입력해 주세요." });
     }
 
-    async function loadBookedSlots() {
-      renderSlots();
+    // 최신 시트 상태에서 중복 여부 재검사
+    if (lastRow >= 2) {
+      const existingSlots = sheet
+        .getRange(2, 2, lastRow - 1, 1)
+        .getDisplayValues()
+        .map((r) => String(r[0]).trim());
 
-      if (!isBackendConfigured()) {
-        setServerStatus("error", "BACKEND_URL에 Apps Script 배포 주소를 입력해 주세요.");
-        return;
-      }
-
-      const btnRefresh = document.getElementById("btnRefresh");
-      btnRefresh.textContent = "불러오는 중...";
-      btnRefresh.disabled = true;
-
-      try {
-        const data = await apiGetStatus();
-        if (!data.ok) throw new Error(data.message || "현황 조회 실패");
-
-        bookedSlots = data.bookedSlots || [];
-        if (selectedSlotId && bookedSlots.includes(selectedSlotId)) {
-          selectedSlotId = null;
-          updateSelectedBanner();
-        }
-        renderSlots();
-        setServerStatus("connected", "실시간 예약 서버 연결됨");
-      } catch (err) {
-        setServerStatus("error", "서버 연결 실패 (배포 권한 '모든 사용자' 확인)");
-        showMessage("reserveMsg", "error", "예약 현황을 불러오지 못했습니다. Apps Script URL과 배포 설정을 확인해 주세요.");
-      } finally {
-        btnRefresh.textContent = "↻ 현황 새로고침";
-        btnRefresh.disabled = false;
-      }
-    }
-
-    /* -------------------- 예약 제출 -------------------- */
-    document.getElementById("reserveForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      clearMessage("reserveMsg");
-
-      if (!isBackendConfigured()) {
-        showMessage("reserveMsg", "error", "코드의 BACKEND_URL에 Apps Script 주소를 먼저 연결해 주세요.");
-        return;
-      }
-
-      if (!selectedSlotId) {
-        showMessage("reserveMsg", "error", "먼저 예약할 시간을 선택해 주세요.");
-        return;
-      }
-
-      const slotInfo = SLOTS.find((s) => s.id === selectedSlotId);
-      const name = document.getElementById("resName").value.trim();
-      const phone = document.getElementById("resPhone").value.trim();
-      const password = document.getElementById("resPw").value.trim();
-
-      if (!/^01[0-9]-\d{3,4}-\d{4}$/.test(phone)) {
-        showMessage("reserveMsg", "error", "전화번호를 010-0000-0000 형식으로 입력해 주세요.");
-        return;
-      }
-
-      const submitBtn = document.getElementById("btnReserveSubmit");
-      submitBtn.disabled = true;
-      submitBtn.textContent = "기록 봉인 중...";
-
-      try {
-        const result = await apiPost({
-          action: "reserve",
-          group: slotInfo.group,
-          slot: slotInfo.id,
-          play: slotInfo.play,
-          name,
-          phone,
-          password
+      if (existingSlots.includes(targetSlot)) {
+        return jsonResponse_({
+          ok: false,
+          code: "DUPLICATE",
+          message: "방금 다른 참가자가 선점한 시간입니다. 다른 시간을 선택해 주세요."
         });
-
-        if (!result.ok) {
-          showMessage("reserveMsg", "error", result.message || "예약에 실패했습니다.");
-          await loadBookedSlots();
-          return;
-        }
-
-        showMessage(
-          "reserveMsg",
-          "success",
-          `예약이 완료되었습니다. [${slotInfo.group} ${slotInfo.play}] 시작 5분 전까지 도착해 주세요.`
-        );
-        e.target.reset();
-        selectedSlotId = null;
-        updateSelectedBanner();
-        await loadBookedSlots();
-      } catch (err) {
-        showMessage("reserveMsg", "error", "서버 통신 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.");
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "예약 확정하기";
       }
-    });
+    }
 
-    /* -------------------- 예약 확인 조회 -------------------- */
-    document.getElementById("checkForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      clearMessage("checkMsg");
-      const resultArea = document.getElementById("checkResult");
-      resultArea.innerHTML = "";
+    const now = Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm:ss");
+    sheet.appendRow([
+      String(body.group || ""),
+      "'" + targetSlot,
+      String(body.play || ""),
+      String(body.name).trim(),
+      "'" + String(body.phone).trim(),     // 앞자리 0 보호
+      "'" + String(body.password).trim(),  // 숫자 비밀번호 0 보호
+      now
+    ]);
 
-      if (!isBackendConfigured()) {
-        showMessage("checkMsg", "error", "코드의 BACKEND_URL에 Apps Script 주소를 먼저 연결해 주세요.");
-        return;
-      }
+    // 락 해제 전 시트 반영 강제 완료
+    SpreadsheetApp.flush();
+    return jsonResponse_({ ok: true });
+  } catch (err) {
+    return jsonResponse_({ ok: false, message: "동시 접속자가 많습니다. 잠시 후 다시 시도해 주세요." });
+  } finally {
+    lock.releaseLock();
+  }
+}
 
-      const name = document.getElementById("chkName").value.trim();
-      const password = document.getElementById("chkPw").value.trim();
+function handleCheck_(body) {
+  const sheet = getSheet_();
+  const lastRow = sheet.getLastRow();
+  const name = String(body.name || "").trim();
+  const password = String(body.password || "").trim();
 
-      const btn = document.getElementById("btnCheckSubmit");
-      btn.disabled = true;
-      btn.textContent = "기록 추적 중...";
+  if (lastRow < 2) {
+    return jsonResponse_({ ok: true, reservations: [] });
+  }
 
-      try {
-        const data = await apiPost({ action: "check", name, password });
+  const rows = sheet.getRange(2, 1, lastRow - 1, 7).getDisplayValues();
+  const reservations = [];
 
-        if (!data.ok || !data.reservations || data.reservations.length === 0) {
-          showMessage("checkMsg", "error", "일치하는 예약 기록을 찾을 수 없습니다. 이름과 비밀번호를 확인해 주세요.");
-          return;
-        }
+  rows.forEach((row) => {
+    const rowName = String(row[3]).trim();
+    const rowPw = String(row[5]).trim();
+    if (rowName === name && rowPw === password) {
+      reservations.push({
+        group: row[0],
+        slot: row[1],
+        play: row[2],
+        name: row[3],
+        phone: row[4],
+        createdAt: row[6]
+      });
+    }
+  });
 
-        resultArea.innerHTML = data.reservations.map((r) => `
-          <div class="ticket-card">
-            <h3>[ 예약 봉인 확인서 ]</h3>
-            <div class="ticket-row"><span>구분</span><strong>${escapeHtml(r.group)}</strong></div>
-            <div class="ticket-row"><span>입장 시간</span><strong>${escapeHtml(r.play)}</strong></div>
-            <div class="ticket-row"><span>예약자</span><strong>${escapeHtml(r.name)}</strong></div>
-            <div class="ticket-row"><span>연락처</span><strong>${escapeHtml(r.phone)}</strong></div>
-            <div class="ticket-row"><span>접수 일시</span><span>${escapeHtml(r.createdAt)}</span></div>
-          </div>
-        `).join("");
-      } catch (err) {
-        showMessage("checkMsg", "error", "조회 중 오류가 발생했습니다.");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "예약 기록 확인";
-      }
-    });
-
-    document.getElementById("btnRefresh").addEventListener("click", loadBookedSlots);
-    loadBookedSlots();
-  </script>
-</body>
-</html>
+  return jsonResponse_({ ok: true, reservations });
+}
