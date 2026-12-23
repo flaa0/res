@@ -37,7 +37,9 @@
         radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, 0.88) 100%);
     }
 
-    body.modal-open { overflow: hidden; }
+    body.modal-open {
+      overflow: hidden;
+    }
 
     /* 상단 피 흘러내림 */
     .blood-header-drip {
@@ -50,6 +52,7 @@
       z-index: 50;
       overflow: hidden;
     }
+
     .blood-header-drip svg {
       width: 100%;
       height: 100%;
@@ -152,6 +155,7 @@
       line-height: 1.5;
     }
 
+    /* 서버 연결 상태 배지 */
     .server-status {
       display: inline-flex;
       align-items: center;
@@ -163,7 +167,12 @@
       background: rgba(18, 15, 18, 0.9);
       color: var(--text-muted);
     }
-    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #888; }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #888;
+    }
     .server-status.connected { border-color: #245c36; color: #9ce0b0; }
     .server-status.connected .status-dot { background: #38c765; box-shadow: 0 0 8px #38c765; }
     .server-status.error { border-color: var(--blood-bright); color: #ffadad; }
@@ -187,7 +196,12 @@
       cursor: pointer;
       transition: all 0.2s ease;
     }
-    .tab-btn:hover { border-color: var(--blood-main); color: var(--text-bone); }
+
+    .tab-btn:hover {
+      border-color: var(--blood-main);
+      color: var(--text-bone);
+    }
+
     .tab-btn.active {
       background: linear-gradient(180deg, #2a0707 0%, #14080a 100%);
       border-color: var(--blood-bright);
@@ -213,6 +227,7 @@
       position: relative;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
     }
+
     .card::after {
       content: "";
       position: absolute;
@@ -239,6 +254,7 @@
       align-items: center;
       gap: 8px;
     }
+
     .card-title span.tag {
       font-size: 11px;
       padding: 2px 7px;
@@ -258,7 +274,7 @@
     }
     .refresh-btn:hover { border-color: var(--blood-bright); color: var(--text-bone); }
 
-    /* A/B 타임 선택 카드 */
+    /* A/B 타임 선택 대형 카드 */
     .session-card {
       width: 100%;
       text-align: left;
@@ -276,6 +292,7 @@
       align-items: center;
       gap: 14px;
     }
+
     .session-card::before {
       content: "";
       position: absolute;
@@ -283,13 +300,18 @@
       background: radial-gradient(circle at 92% 20%, rgba(168, 14, 14, 0.22), transparent 45%);
       pointer-events: none;
     }
+
     .session-card:hover {
       border-color: var(--blood-bright);
       background: linear-gradient(135deg, #270b0e 0%, #140b0d 100%);
       transform: translateY(-2px);
       box-shadow: 0 10px 28px rgba(143, 11, 11, 0.35);
     }
-    .session-card.sold-out { opacity: 0.65; border-left-color: #552224; }
+
+    .session-card.sold-out {
+      opacity: 0.65;
+      border-left-color: #552224;
+    }
 
     .session-label {
       font-family: 'East Sea Dokdo', cursive;
@@ -298,9 +320,25 @@
       color: #f7ece4;
       text-shadow: 0 0 10px rgba(207, 21, 21, 0.45);
     }
-    .session-range { font-size: 15px; font-weight: 700; margin-top: 6px; color: #e4d8ce; }
-    .session-desc { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
-    .session-right { text-align: right; flex-shrink: 0; }
+
+    .session-range {
+      font-size: 15px;
+      font-weight: 700;
+      margin-top: 6px;
+      color: #e4d8ce;
+      letter-spacing: 0.5px;
+    }
+
+    .session-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .session-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
 
     .remain-pill {
       display: inline-block;
@@ -312,18 +350,30 @@
       color: #93e5ab;
       margin-bottom: 8px;
     }
+
     .remain-pill.empty {
       border-color: var(--blood-bright);
       background: rgba(168, 14, 14, 0.22);
       color: #ff9c9c;
     }
-    .session-cta { display: block; font-size: 12.5px; color: #e2b8b8; font-weight: 600; }
 
+    .session-cta {
+      display: block;
+      font-size: 12.5px;
+      color: #e2b8b8;
+      font-weight: 600;
+    }
+
+    /* 쉬는 시간 구분 바 */
     .break-bar {
       margin: 16px 0;
       padding: 11px 14px;
       background: repeating-linear-gradient(
-        -45deg, #120c0d, #120c0d 10px, #1c0d10 10px, #1c0d10 20px
+        -45deg,
+        #120c0d,
+        #120c0d 10px,
+        #1c0d10 10px,
+        #1c0d10 20px
       );
       border: 1px dashed #4d2226;
       text-align: center;
@@ -343,7 +393,16 @@
       justify-content: center;
       padding: 16px;
     }
-    .modal-overlay.open { display: flex; }
+
+    .modal-overlay.open {
+      display: flex;
+      animation: overlayFade 0.2s ease;
+    }
+
+    @keyframes overlayFade {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
 
     .modal-box {
       width: 100%;
@@ -355,17 +414,20 @@
       border-top: 3px solid var(--blood-bright);
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.92), 0 0 36px rgba(143, 11, 11, 0.28);
       position: relative;
-      animation: modalPop 0.2s ease;
+      animation: modalPop 0.22s ease;
     }
 
     @keyframes modalPop {
-      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      from { opacity: 0; transform: scale(0.95) translateY(10px); }
       to   { opacity: 1; transform: scale(1) translateY(0); }
     }
 
+    /* 모달 상단 피 얼룩 장식 */
     .modal-blood-accent {
       position: absolute;
-      top: 0; left: 0; right: 0;
+      top: 0;
+      left: 0;
+      right: 0;
       height: 18px;
       background:
         radial-gradient(ellipse at 18% 0%, rgba(185, 16, 16, 0.85) 0%, transparent 55%),
@@ -381,6 +443,7 @@
       border-bottom: 1px solid #2a1d20;
       gap: 12px;
     }
+
     .modal-title {
       font-family: 'East Sea Dokdo', cursive;
       font-size: 34px;
@@ -388,7 +451,12 @@
       color: #f4ebe2;
       text-shadow: 0 0 10px rgba(207, 21, 21, 0.6);
     }
-    .modal-subtitle { font-size: 12.5px; color: var(--text-muted); margin-top: 4px; }
+
+    .modal-subtitle {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
 
     .modal-close {
       background: #1d1417;
@@ -397,12 +465,20 @@
       width: 34px;
       height: 34px;
       font-size: 20px;
+      line-height: 1;
       cursor: pointer;
+      transition: 0.2s;
       flex-shrink: 0;
     }
-    .modal-close:hover { border-color: var(--blood-bright); color: #fff; background: var(--blood-dark); }
+    .modal-close:hover {
+      border-color: var(--blood-bright);
+      color: #fff;
+      background: var(--blood-dark);
+    }
 
-    .modal-body { padding: 20px 22px 24px; }
+    .modal-body {
+      padding: 20px 22px 24px;
+    }
 
     .step-label {
       font-size: 13px;
@@ -413,6 +489,7 @@
       border-left: 3px solid var(--blood-bright);
     }
 
+    /* 모달 내 타임 슬롯 그리드 */
     .slot-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -431,19 +508,56 @@
       transition: all 0.18s ease;
       overflow: hidden;
     }
-    .slot-btn:hover:not(:disabled) { border-color: var(--blood-bright); background: #241013; transform: translateY(-2px); }
+
+    .slot-btn:hover:not(:disabled) {
+      border-color: var(--blood-bright);
+      background: #241013;
+      transform: translateY(-2px);
+    }
+
     .slot-btn.selected {
       border-color: var(--blood-bright);
       background: linear-gradient(135deg, #38090c 0%, #1a0a0c 100%);
       box-shadow: 0 0 16px rgba(207, 21, 21, 0.45), inset 0 0 10px rgba(207, 21, 21, 0.22);
     }
-    .slot-time { display: block; font-size: 15.5px; font-weight: 700; }
-    .slot-meta { display: block; font-size: 11px; color: var(--text-muted); margin-top: 3px; }
-    .slot-status { display: inline-block; margin-top: 7px; font-size: 11px; font-weight: 700; color: #8ee09c; }
 
-    .slot-btn:disabled { cursor: not-allowed; background: #0d0a0c; border-color: #21191a; opacity: 0.56; }
-    .slot-btn:disabled .slot-time { text-decoration: line-through; color: #6d6360; }
-    .slot-btn:disabled .slot-status { color: var(--blood-bright); }
+    .slot-time {
+      display: block;
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .slot-meta {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .slot-status {
+      display: inline-block;
+      margin-top: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #8ee09c;
+    }
+
+    .slot-btn:disabled {
+      cursor: not-allowed;
+      background: #0d0a0c;
+      border-color: #21191a;
+      opacity: 0.56;
+    }
+
+    .slot-btn:disabled .slot-time {
+      text-decoration: line-through;
+      color: #6d6360;
+    }
+
+    .slot-btn:disabled .slot-status {
+      color: var(--blood-bright);
+    }
 
     .sealed-stamp {
       position: absolute;
@@ -471,7 +585,14 @@
     }
 
     .form-group { margin-bottom: 13px; }
-    label { display: block; font-size: 13px; font-weight: 600; color: #d1c6bc; margin-bottom: 5px; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #d1c6bc;
+      margin-bottom: 5px;
+    }
 
     input {
       width: 100%;
@@ -484,7 +605,12 @@
       outline: none;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
-    input:focus { border-color: var(--blood-bright); box-shadow: 0 0 0 2px rgba(207, 21, 21, 0.25); }
+
+    input:focus {
+      border-color: var(--blood-bright);
+      box-shadow: 0 0 0 2px rgba(207, 21, 21, 0.25);
+    }
+
     input::placeholder { color: #5d5350; }
 
     .submit-btn {
@@ -501,12 +627,18 @@
       transition: all 0.2s ease;
       box-shadow: 0 6px 20px rgba(143, 11, 11, 0.45);
     }
+
     .submit-btn:hover:not(:disabled) {
       background: linear-gradient(180deg, #c21515 0%, #7d0606 100%);
       box-shadow: 0 8px 26px rgba(207, 21, 21, 0.6);
     }
-    .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
+    .submit-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* 알림 & 조회 결과 */
     .msg-box {
       margin-top: 14px;
       padding: 12px 14px;
@@ -515,8 +647,16 @@
       display: none;
     }
     .msg-box.show { display: block; }
-    .msg-box.error { background: rgba(160, 12, 12, 0.2); border: 1px solid var(--blood-bright); color: #ffb8b8; }
-    .msg-box.success { background: rgba(24, 92, 46, 0.22); border: 1px solid #3c9c5a; color: #b8f2c8; }
+    .msg-box.error {
+      background: rgba(160, 12, 12, 0.2);
+      border: 1px solid var(--blood-bright);
+      color: #ffb8b8;
+    }
+    .msg-box.success {
+      background: rgba(24, 92, 46, 0.22);
+      border: 1px solid #3c9c5a;
+      color: #b8f2c8;
+    }
 
     .ticket-card {
       margin-top: 16px;
@@ -524,7 +664,12 @@
       background: #100b0d;
       border: 1px solid var(--blood-main);
     }
-    .ticket-card h3 { font-size: 15px; color: var(--blood-bright); margin-bottom: 12px; }
+    .ticket-card h3 {
+      font-size: 15px;
+      color: var(--blood-bright);
+      margin-bottom: 12px;
+      letter-spacing: 0.05em;
+    }
     .ticket-row {
       display: flex;
       justify-content: space-between;
@@ -585,7 +730,7 @@
       </p>
       <div class="server-status" id="serverStatus">
         <span class="status-dot"></span>
-        <span id="serverStatusText">예약 서버 연결 확인 중...</span>
+        <span id="serverStatusText">백엔드 서버 연결 확인 중...</span>
       </div>
     </header>
 
@@ -594,7 +739,7 @@
       <button class="tab-btn" data-tab="check" type="button">예약 확인</button>
     </nav>
 
-    <!-- 탭 1: 예약하기 -->
+    <!-- 탭 1: 타임 선택 (A타임 / B타임) -->
     <section id="panel-reserve" class="panel active">
       <div class="card">
         <div class="card-header">
@@ -604,7 +749,8 @@
           <button class="refresh-btn" id="btnRefresh" type="button">↻ 현황 새로고침</button>
         </div>
 
-        <button type="button" class="session-card" id="cardA">
+        <!-- A타임 카드 -->
+        <button type="button" class="session-card" id="cardA" data-group="A타임">
           <div>
             <div class="session-label">A 타임</div>
             <div class="session-range">09:30 ~ 10:50</div>
@@ -616,11 +762,13 @@
           </div>
         </button>
 
+        <!-- 정비 시간 구분 -->
         <div class="break-bar">
           ⚠ 10:50 ~ 11:10 쉬는 시간 및 전체 현장 정비 (출입 통제)
         </div>
 
-        <button type="button" class="session-card" id="cardB">
+        <!-- B타임 카드 -->
+        <button type="button" class="session-card" id="cardB" data-group="B타임">
           <div>
             <div class="session-label">B 타임</div>
             <div class="session-range">11:10 ~ 12:30</div>
@@ -662,8 +810,8 @@
     </section>
   </main>
 
-  <!-- A/B 타임 세부 구간 예약 팝업 -->
-  <div class="modal-overlay" id="reserveModal" role="dialog" aria-modal="true">
+  <!-- ==================== A/B 타임 구간 예약 팝업 ==================== -->
+  <div class="modal-overlay" id="reserveModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-box">
       <div class="modal-blood-accent" aria-hidden="true"></div>
 
@@ -672,7 +820,7 @@
           <h2 class="modal-title" id="modalTitle">A 타임 세부 구간</h2>
           <p class="modal-subtitle" id="modalSubtitle">09:30 ~ 10:50 · 러닝타임 15분 / 정비 5분</p>
         </div>
-        <button type="button" class="modal-close" id="btnCloseModal" aria-label="닫기">×</button>
+        <button type="button" class="modal-close" id="btnCloseModal" aria-label="팝업 닫기">×</button>
       </div>
 
       <div class="modal-body">
@@ -706,7 +854,11 @@
   </div>
 
   <script>
-    const BACKEND_URL = "https://script.google.com/macros/s/AKfycbw2wdpzDsIKLAles3s_FrL2yte9AyhR2gdyYLHWcVoyJxwNkAkxpp34Q2kQdtioAWhK/exec";
+    /* =====================================================================
+       ★ 여기 아래 따옴표 안에 Google Apps Script 웹 앱 URL을 붙여넣으세요 ★
+       예: "https://script.google.com/macros/s/AKfycbx.../exec"
+    ===================================================================== */
+    const BACKEND_URL = "https://script.google.com/macros/s/AKfycbzHnPV2k3615V7-SrVsJHQ847hohF8YRNOLUhAFxgDsGosNA-pOkxbfc7a4N1B__RNO/exec";
 
     const SESSION_META = {
       "A타임": { title: "A 타임 세부 구간", subtitle: "09:30 ~ 10:50 · 러닝타임 15분 / 정비 5분" },
@@ -725,21 +877,23 @@
     ];
 
     let bookedSlots = [];
-    let activeGroup = null;
-    let selectedSlotId = null;
+    let activeGroup = null;     // 현재 팝업으로 열린 타임 ("A타임" | "B타임")
+    let selectedSlotId = null;  // 팝업 내에서 선택한 구간 ID
 
-    function setServerStatus(state, text) {
-      document.getElementById("serverStatus").className = `server-status ${state}`;
-      document.getElementById("serverStatusText").textContent = text;
+    /* -------------------- 백엔드 통신 모듈 -------------------- */
+    function isBackendConfigured() {
+      return (
+        BACKEND_URL &&
+        BACKEND_URL.startsWith("https://script.google.com/macros/s/") &&
+        !BACKEND_URL.includes("여기에_본인_웹앱_ID")
+      );
     }
 
-    async function parseJsonResponse(res) {
-      const text = await res.text();
-      try {
-        return JSON.parse(text);
-      } catch {
-        throw new Error("서버가 정상 응답(JSON)을 주지 않았습니다. Apps Script 배포 권한이 '모든 사용자'인지 확인해 주세요.");
-      }
+    function setServerStatus(state, text) {
+      const box = document.getElementById("serverStatus");
+      const label = document.getElementById("serverStatusText");
+      box.className = `server-status ${state}`;
+      label.textContent = text;
     }
 
     async function apiGetStatus() {
@@ -747,7 +901,8 @@
         method: "GET",
         redirect: "follow"
       });
-      return await parseJsonResponse(res);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
     }
 
     async function apiPost(payload) {
@@ -757,16 +912,18 @@
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
-      return await parseJsonResponse(res);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
     }
 
+    /* -------------------- 유틸리티 -------------------- */
     function escapeHtml(str) {
       return String(str ?? "")
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """)
-        .replace(/'/g, "'");
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
     function showMessage(elId, type, text) {
@@ -781,7 +938,7 @@
       el.textContent = "";
     }
 
-    // 탭 전환
+    /* -------------------- 탭 전환 & 전화번호 포맷 -------------------- */
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
@@ -791,7 +948,6 @@
       });
     });
 
-    // 전화번호 자동 하이픈
     document.getElementById("resPhone").addEventListener("input", (e) => {
       const nums = e.target.value.replace(/[^0-9]/g, "").slice(0, 11);
       if (nums.length <= 3) e.target.value = nums;
@@ -799,10 +955,11 @@
       else e.target.value = `${nums.slice(0, 3)}-${nums.slice(3, 7)}-${nums.slice(7)}`;
     });
 
+    /* -------------------- 메인 A/B타임 잔여 수량 갱신 -------------------- */
     function updateSessionCards() {
       ["A타임", "B타임"].forEach((group) => {
-        const list = SLOTS.filter((s) => s.group === group);
-        const remain = list.filter((s) => !bookedSlots.includes(s.id)).length;
+        const groupSlots = SLOTS.filter((s) => s.group === group);
+        const remain = groupSlots.filter((s) => !bookedSlots.includes(s.id)).length;
         const pill = document.getElementById(group === "A타임" ? "remainA" : "remainB");
         const card = document.getElementById(group === "A타임" ? "cardA" : "cardB");
 
@@ -811,27 +968,33 @@
           pill.className = "remain-pill empty";
           card.classList.add("sold-out");
         } else {
-          pill.textContent = `예약 가능 ${remain} / ${list.length}`;
+          pill.textContent = `예약 가능 ${remain} / ${groupSlots.length}`;
           pill.className = "remain-pill";
           card.classList.remove("sold-out");
         }
       });
     }
 
+    /* -------------------- 팝업 열기 / 닫기 / 슬롯 렌더링 -------------------- */
     async function openSessionModal(group) {
       activeGroup = group;
       selectedSlotId = null;
       clearMessage("modalMsg");
       document.getElementById("reserveForm").reset();
+
       document.getElementById("modalTitle").textContent = SESSION_META[group].title;
       document.getElementById("modalSubtitle").textContent = SESSION_META[group].subtitle;
 
       renderModalSlots();
       updateSelectedBanner();
+
       document.getElementById("reserveModal").classList.add("open");
       document.body.classList.add("modal-open");
 
-      await loadBookedSlots();
+      // 팝업을 열 때마다 최신 현황을 한 번 더 동기화
+      if (isBackendConfigured()) {
+        await loadBookedSlots();
+      }
     }
 
     function closeSessionModal() {
@@ -846,7 +1009,8 @@
       const grid = document.getElementById("modalSlotGrid");
       grid.innerHTML = "";
 
-      SLOTS.filter((s) => s.group === activeGroup).forEach((slot) => {
+      const groupSlots = SLOTS.filter((s) => s.group === activeGroup);
+      groupSlots.forEach((slot) => {
         const isBooked = bookedSlots.includes(slot.id);
         const isSelected = selectedSlotId === slot.id;
 
@@ -869,6 +1033,7 @@
             updateSelectedBanner();
           });
         }
+
         grid.appendChild(btn);
       });
     }
@@ -883,8 +1048,15 @@
       banner.innerHTML = `선택된 시간: <strong>[${info.group}] ${info.play}</strong>`;
     }
 
+    /* -------------------- 서버 현황 조회 -------------------- */
     async function loadBookedSlots() {
       updateSessionCards();
+
+      if (!isBackendConfigured()) {
+        setServerStatus("error", "BACKEND_URL에 Apps Script 배포 주소를 입력해 주세요.");
+        return;
+      }
+
       const btnRefresh = document.getElementById("btnRefresh");
       btnRefresh.textContent = "불러오는 중...";
       btnRefresh.disabled = true;
@@ -898,23 +1070,29 @@
           selectedSlotId = null;
           updateSelectedBanner();
         }
+
         updateSessionCards();
         renderModalSlots();
         setServerStatus("connected", "실시간 예약 서버 연결됨");
         clearMessage("mainMsg");
       } catch (err) {
-        setServerStatus("error", "서버 연결 오류");
-        showMessage("mainMsg", "error", err.message || "서버와 연결하지 못했습니다.");
+        setServerStatus("error", "서버 연결 실패 (배포 권한 '모든 사용자' 확인)");
+        showMessage("mainMsg", "error", "예약 현황을 불러오지 못했습니다. Apps Script URL과 배포 설정을 확인해 주세요.");
       } finally {
         btnRefresh.textContent = "↻ 현황 새로고침";
         btnRefresh.disabled = false;
       }
     }
 
-    // 예약 제출
+    /* -------------------- 팝업 내 예약 제출 -------------------- */
     document.getElementById("reserveForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       clearMessage("modalMsg");
+
+      if (!isBackendConfigured()) {
+        showMessage("modalMsg", "error", "코드의 BACKEND_URL에 Apps Script 주소를 먼저 연결해 주세요.");
+        return;
+      }
 
       if (!selectedSlotId) {
         showMessage("modalMsg", "error", "먼저 예약할 세부 구간을 선택해 주세요.");
@@ -931,9 +1109,9 @@
         return;
       }
 
-      const btn = document.getElementById("btnReserveSubmit");
-      btn.disabled = true;
-      btn.textContent = "기록 봉인 중...";
+      const submitBtn = document.getElementById("btnReserveSubmit");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "기록 봉인 중...";
 
       try {
         const result = await apiPost({
@@ -952,36 +1130,47 @@
           return;
         }
 
-        showMessage("modalMsg", "success", `예약 완료! [${slotInfo.group} ${slotInfo.play}] 시작 5분 전까지 도착해 주세요.`);
+        showMessage(
+          "modalMsg",
+          "success",
+          `예약이 완료되었습니다. [${slotInfo.group} ${slotInfo.play}] 시작 5분 전까지 도착해 주세요.`
+        );
         e.target.reset();
         selectedSlotId = null;
         updateSelectedBanner();
         await loadBookedSlots();
       } catch (err) {
-        showMessage("modalMsg", "error", err.message || "서버 통신 오류가 발생했습니다.");
+        showMessage("modalMsg", "error", "서버 통신 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.");
       } finally {
-        btn.disabled = false;
-        btn.textContent = "이 시간으로 예약 확정하기";
+        submitBtn.disabled = false;
+        submitBtn.textContent = "이 시간으로 예약 확정하기";
       }
     });
 
-    // 예약 확인
+    /* -------------------- 예약 확인 조회 -------------------- */
     document.getElementById("checkForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       clearMessage("checkMsg");
       const resultArea = document.getElementById("checkResult");
       resultArea.innerHTML = "";
 
+      if (!isBackendConfigured()) {
+        showMessage("checkMsg", "error", "코드의 BACKEND_URL에 Apps Script 주소를 먼저 연결해 주세요.");
+        return;
+      }
+
       const name = document.getElementById("chkName").value.trim();
       const password = document.getElementById("chkPw").value.trim();
+
       const btn = document.getElementById("btnCheckSubmit");
       btn.disabled = true;
       btn.textContent = "기록 추적 중...";
 
       try {
         const data = await apiPost({ action: "check", name, password });
+
         if (!data.ok || !data.reservations || data.reservations.length === 0) {
-          showMessage("checkMsg", "error", "일치하는 예약 기록을 찾을 수 없습니다.");
+          showMessage("checkMsg", "error", "일치하는 예약 기록을 찾을 수 없습니다. 이름과 비밀번호를 확인해 주세요.");
           return;
         }
 
@@ -996,17 +1185,20 @@
           </div>
         `).join("");
       } catch (err) {
-        showMessage("checkMsg", "error", err.message || "조회 중 오류가 발생했습니다.");
+        showMessage("checkMsg", "error", "조회 중 오류가 발생했습니다.");
       } finally {
         btn.disabled = false;
         btn.textContent = "예약 기록 확인";
       }
     });
 
+    /* -------------------- 이벤트 바인딩 -------------------- */
     document.getElementById("cardA").addEventListener("click", () => openSessionModal("A타임"));
     document.getElementById("cardB").addEventListener("click", () => openSessionModal("B타임"));
     document.getElementById("btnCloseModal").addEventListener("click", closeSessionModal);
     document.getElementById("btnRefresh").addEventListener("click", loadBookedSlots);
+
+    // 팝업 바깥 어두운 영역 클릭 또는 ESC 키로 닫기
     document.getElementById("reserveModal").addEventListener("click", (e) => {
       if (e.target === e.currentTarget) closeSessionModal();
     });
