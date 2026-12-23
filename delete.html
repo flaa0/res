@@ -48,7 +48,8 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .btn-login:hover { background: #c91c1c; }
+    .btn-login:hover:not(:disabled) { background: #c91c1c; }
+    .btn-login:disabled { opacity: 0.5; cursor: wait; }
 
     h1 {
       font-size: 20px;
@@ -67,13 +68,15 @@
       font-size: 13px;
       cursor: pointer;
     }
-    .btn-sub:hover { border-color: #c91c1c; color: #fff; }
+    .btn-sub:hover:not(:disabled) { border-color: #c91c1c; color: #fff; }
+    .btn-sub:disabled { opacity: 0.5; cursor: wait; }
 
     .status {
       font-size: 13px;
       color: #ff9c9c;
       margin: 10px 0 14px;
       min-height: 18px;
+      line-height: 1.5;
     }
     .status.ok { color: #8ee09c; }
 
@@ -115,7 +118,7 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .btn-del:hover { background: #dc2020; }
+    .btn-del:hover:not(:disabled) { background: #dc2020; }
     .btn-del:disabled { opacity: 0.45; cursor: wait; }
 
     .empty {
@@ -134,7 +137,7 @@
     <div id="loginBox" class="login-box">
       <h2>운영자 예약 삭제</h2>
       <form id="loginForm">
-        <input type="password" id="pwInput" placeholder="관리자 비밀번호 (기본: admin1234)" required />
+        <input type="password" id="pwInput" placeholder="관리자 비밀번호 입력" required autocomplete="current-password" />
         <button type="submit" class="btn-login" id="btnLogin">입장</button>
       </form>
       <div id="loginMsg" class="status"></div>
@@ -154,22 +157,24 @@
     </div>
   </div>
 
-  <!-- config.js에서 BACKEND_URL 불러오기 -->
-  <script src="./config.js"></script>
   <script>
+    const BACKEND_URL = "https://script.google.com/macros/s/AKfycbwBEtf1OF-ki_f8YvI025b_q08Rw31J9VnCfmu_abnIhprAkExpYSuK51SqkXDa5hIi/exec";
+
     let adminPw = sessionStorage.getItem("del_admin_pw") || "";
 
     async function callServer(payload) {
-      if (typeof BACKEND_URL === "undefined" || !BACKEND_URL.startsWith("https://")) {
-        throw new Error("config.js 파일에 Apps Script 웹 앱 URL을 입력해 주세요.");
-      }
       const res = await fetch(BACKEND_URL, {
         method: "POST",
         redirect: "follow",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
-      return await res.json();
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch {
+        throw new Error("서버가 정상 응답(JSON)을 주지 않았습니다. Apps Script 배포 권한이 '모든 사용자'인지 확인해 주세요.");
+      }
     }
 
     function setMsg(id, text, isOk = false) {
@@ -180,11 +185,18 @@
 
     function escapeHtml(str) {
       return String(str ?? "")
-        .replace(/&/g, "&").replace(/</g, "<")
-        .replace(/>/g, ">").replace(/"/g, """);
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """)
+        .replace(/'/g, "'");
     }
 
     async function loadList(fromLogin = false) {
+      const btnRefresh = document.getElementById("btnRefresh");
+      btnRefresh.disabled = true;
+      btnRefresh.textContent = "불러오는 중...";
+
       try {
         const data = await callServer({ action: "admin_list", adminPassword: adminPw });
 
@@ -203,6 +215,9 @@
         renderList(data.reservations || []);
       } catch (err) {
         setMsg(fromLogin ? "loginMsg" : "statusMsg", err.message || "서버 연결 실패");
+      } finally {
+        btnRefresh.disabled = false;
+        btnRefresh.textContent = "↻ 새로고침";
       }
     }
 
@@ -249,6 +264,10 @@
         });
 
         if (!res.ok) {
+          if (res.code === "UNAUTHORIZED") {
+            logout(res.message || "인증이 만료되었습니다. 다시 로그인해 주세요.");
+            return;
+          }
           setMsg("statusMsg", res.message || "삭제 실패");
           btn.disabled = false;
           btn.textContent = "삭제";
@@ -258,39 +277,5 @@
         setMsg("statusMsg", `[${r.play}] ${r.name}님 예약 삭제 완료`, true);
         await loadList();
       } catch (err) {
-        setMsg("statusMsg", "삭제 중 오류가 발생했습니다.");
-        btn.disabled = false;
-        btn.textContent = "삭제";
-      }
-    }
-
-    function logout(msg = "") {
-      sessionStorage.removeItem("del_admin_pw");
-      adminPw = "";
-      document.getElementById("pwInput").value = "";
-      document.getElementById("mainBox").classList.add("hidden");
-      document.getElementById("loginBox").classList.remove("hidden");
-      setMsg("loginMsg", msg);
-    }
-
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      setMsg("loginMsg", "");
-      adminPw = document.getElementById("pwInput").value;
-      const btn = document.getElementById("btnLogin");
-      btn.textContent = "확인 중...";
-      await loadList(true);
-      btn.textContent = "입장";
-    });
-
-    document.getElementById("btnRefresh").addEventListener("click", () => {
-      setMsg("statusMsg", "");
-      loadList();
-    });
-
-    document.getElementById("btnLogout").addEventListener("click", () => logout());
-
-    if (adminPw) loadList(true);
-  </script>
-</body>
-</html>
+        setMsg("statusMsg", err.message || "삭제 중 오류가 발생했습니다.");
+        btn
