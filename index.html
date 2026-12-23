@@ -705,9 +705,9 @@
     </div>
   </div>
 
-  <!-- config.js에서 BACKEND_URL 불러오기 -->
-  <script src="./config.js"></script>
   <script>
+    const BACKEND_URL = "https://script.google.com/macros/s/AKfycbwBEtf1OF-ki_f8YvI025b_q08Rw31J9VnCfmu_abnIhprAkExpYSuK51SqkXDa5hIi/exec";
+
     const SESSION_META = {
       "A타임": { title: "A 타임 세부 구간", subtitle: "09:30 ~ 10:50 · 러닝타임 15분 / 정비 5분" },
       "B타임": { title: "B 타임 세부 구간", subtitle: "11:10 ~ 12:30 · 러닝타임 15분 / 정비 5분" }
@@ -728,37 +728,45 @@
     let activeGroup = null;
     let selectedSlotId = null;
 
-    function getApiUrl() {
-      if (typeof BACKEND_URL === "undefined" || !BACKEND_URL.startsWith("https://")) {
-        throw new Error("config.js 파일에 Apps Script 웹 앱 URL을 입력해 주세요.");
-      }
-      return BACKEND_URL;
-    }
-
     function setServerStatus(state, text) {
       document.getElementById("serverStatus").className = `server-status ${state}`;
       document.getElementById("serverStatusText").textContent = text;
     }
 
+    async function parseJsonResponse(res) {
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch {
+        throw new Error("서버가 정상 응답(JSON)을 주지 않았습니다. Apps Script 배포 권한이 '모든 사용자'인지 확인해 주세요.");
+      }
+    }
+
     async function apiGetStatus() {
-      const res = await fetch(`${getApiUrl()}?action=status&t=${Date.now()}`, { redirect: "follow" });
-      return await res.json();
+      const res = await fetch(`${BACKEND_URL}?action=status&t=${Date.now()}`, {
+        method: "GET",
+        redirect: "follow"
+      });
+      return await parseJsonResponse(res);
     }
 
     async function apiPost(payload) {
-      const res = await fetch(getApiUrl(), {
+      const res = await fetch(BACKEND_URL, {
         method: "POST",
         redirect: "follow",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
-      return await res.json();
+      return await parseJsonResponse(res);
     }
 
     function escapeHtml(str) {
       return String(str ?? "")
-        .replace(/&/g, "&").replace(/</g, "<")
-        .replace(/>/g, ">").replace(/"/g, """);
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """)
+        .replace(/'/g, "'");
     }
 
     function showMessage(elId, type, text) {
